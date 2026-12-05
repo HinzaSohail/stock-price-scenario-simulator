@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works | ScenarioSim</title><link rel="stylesheet" href="css/app.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script></head>
+<body>
+<header class="topbar"><a class="brand" href="/"><span class="logo">&#8767;</span>Scenario<span>Sim</span><small>PSX</small></a>
+<nav><a href="/">Terminal</a><a href="/gnn">GNN Lab</a><a href="/about" class="on">How it works</a><a class="doc" href="/docs/ScenarioSim_Documentation.pdf" target="_blank" rel="noopener">Documentation (PDF)</a></nav><div class="top-right"></div></header>
+<div class="about">
+  <h1>How the forecast range works</h1>
+  <p>ScenarioSim estimates a <b>range of plausible future prices</b> for PSX stocks. It does not predict one exact price.</p>
+  <div class="card"><h3>Geometric Brownian Motion (GBM)</h3>
+    <p>The price moves by a steady average trend (drift &mu;) plus random shocks scaled by volatility (&sigma;). Prices never go negative.</p>
+    <div class="formula">S(t+&Delta;t) = S(t) &middot; exp[(&mu; &minus; &frac12;&sigma;&sup2;)&Delta;t + &sigma;&radic;&Delta;t &middot; Z],&nbsp; Z ~ N(0,1)</div>
+    <p class="small muted">&Delta;t is one bar in years: 1/252 for a daily bar, and (minutes)/(252&times;360) for intraday bars (PSX session is 360 minutes).</p></div>
+  <div class="card"><h3>Monte Carlo simulation</h3>
+    <p>The random model is run thousands of times. Each run is one possible price path. The 5th, 25th, 50th, 75th and 95th percentile of the paths form the shaded forecast range on the chart.</p></div>
+  <div class="card"><h3>Is the range trustworthy? Backtest</h3>
+    <p>The Backtest tab replays history: at each past date it calibrates on earlier data only, predicts a 5%-95% range, and measures how often the real price fell inside. About 90% means well calibrated; much lower means the model underestimates risk (real markets have fat tails).</p></div>
+  <div class="card"><h3>Data</h3>
+    <p>Daily history (5+ years) is stored in a local SQLite database, synced from free sources (Yahoo Finance via yfinance and the public PSX data portal). Live prices come from the PSX data portal and are recorded as ticks while the market is open, which build the 1-minute to 4-hour bars. These sources are unofficial and may be delayed.</p></div>
+  <p><a class="btn accent" href="/">Open the terminal</a></p>
+</div>
+<footer class="foot">Educational project. Not investment advice.</footer>
+<script>document.querySelector('.top-right').innerHTML='<button class="btn ghost sm" id="themeBtn" type="button">&#9680; Theme</button>';
+document.getElementById('themeBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('theme',t);};</script>
+</body></html>

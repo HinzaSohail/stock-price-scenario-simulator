@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GNN Lab | ScenarioSim</title>
+<link rel="stylesheet" href="css/app.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="logo">&#8767;</span>Scenario<span>Sim</span><small>PSX</small></a>
+  <nav><a href="/">Terminal</a><a href="/gnn" class="on">GNN Lab</a><a href="/about">How it works</a><a class="doc" href="/docs/ScenarioSim_Documentation.pdf" target="_blank" rel="noopener">Documentation (PDF)</a></nav>
+  <div class="top-right"><button id="animBtn" class="btn ghost sm" type="button">Motion: on</button><button id="themeBtn" class="btn ghost sm" type="button">&#9680; Theme</button></div>
+</header>
+<div id="alerts"></div>
+<div id="loading" class="loading hidden mode-data"><div id="loadViz"></div><span id="loadTxt">Working...</span></div>
+<div id="gtip"></div>
+
+<main class="gnn">
+  <div class="disclaimer"><b>Model-based forecast / scenario estimate. Not guaranteed future performance.</b> Historical data and model outputs do not guarantee future market performance. This is a study tool, not investment advice.</div>
+
+  <section class="card">
+    <div class="gctl">
+      <div><label class="lbl">Sector (max 10 companies for the graph)</label><select id="secSel" class="inp"></select><div id="secNote" class="tiny muted mt"></div>
+        <label class="lbl mt">Companies in the graph</label><div class="chipset" id="chips"></div></div>
+      <div><label class="lbl">Historical period (master data stays untouched)</label><div class="seg" id="perSeg"><button data-y="1">1Y</button><button data-y="3">3Y</button><button data-y="5" class="on">5Y</button><button data-y="10">10Y</button><button data-y="all">All</button></div>
+        <label class="lbl mt">Correlation threshold for an edge</label><div class="seg" id="thrSeg"><button data-v="0.5">0.50</button><button data-v="0.6" class="on">0.60</button><button data-v="0.7">0.70</button></div></div>
+      <div><label class="lbl">Monte Carlo scenarios</label><div class="seg" id="simSeg"><button data-n="1000">1,000</button><button data-n="5000" class="on">5,000</button><button data-n="10000">10,000</button></div>
+        <label class="lbl mt">Random seed</label><input id="seed" type="number" min="0" value="42" class="inp"></div>
+      <div><button id="runBtn" class="btn accent" type="button" style="width:100%">Run GNN forecast</button>
+        <div class="tiny muted mt">Runs the full chain below: data, features, sector graph, GNN forecast, Monte Carlo, risk and ranking. Next-month horizon = 21 trading days.</div></div>
+    </div>
+  </section>
+
+  <ul class="flow" id="flow"><li data-k="data">1 PSX data</li><li data-k="feat">2 Features</li><li data-k="graph">3 Sector graph</li><li data-k="gnn">4 GNN forecast</li><li data-k="mc">5 Monte Carlo</li><li data-k="risk">6 Risk</li><li data-k="rank">7 Ranking</li></ul>
+
+  <section class="reveal" id="s-market"><div class="sec-h"><span class="num">1</span><h2>Market overview</h2></div><div class="co-grid" id="coGrid"><div class="muted small">Choose a sector and press Run, or wait: the overview loads automatically.</div></div></section>
+
+  <section class="reveal card" id="s-hist"><div class="sec-h"><span class="num">2</span><h2>Historical analysis</h2><span class="tiny muted">prices rebased to 100 at the start of the selected period</span></div>
+    <div id="chHist" class="chart xl" style="height:380px"></div><div class="tbl-wrap"><table class="tbl2" id="covTbl"></table></div></section>
+
+  <section class="reveal card" id="s-graph"><div class="sec-h"><span class="num">3</span><h2>Sector graph</h2><span class="tiny muted">company = node; edge = return correlation above the threshold (computed from data)</span></div>
+    <div class="graph-wrap"><div id="graphBox"></div><div><div id="graphInfo" class="small"></div><div id="chCorr" class="chart" style="height:330px"></div></div></div></section>
+
+  <section class="reveal card" id="s-fc"><div class="sec-h"><span class="num">4</span><h2>GNN forecast: next month</h2></div>
+    <div class="kpis" id="fcKpis"></div><div class="tbl-wrap mt"><table class="tbl2" id="fcTbl"></table></div><div id="trainInfo" class="tiny muted mt"></div></section>
+
+  <section class="reveal card" id="s-mc"><div class="sec-h"><span class="num">5</span><h2>Monte Carlo simulation</h2><span class="tiny muted">historical, then forecast, then scenario range</span></div>
+    <div class="tabs2" id="mcTabs"></div><div id="chMC" class="chart xl" style="height:400px"></div>
+    <div class="rangeline" id="mcRange"></div><div class="kpis" id="mcStats"></div></section>
+
+  <section class="reveal card" id="s-risk"><div class="sec-h"><span class="num">6</span><h2>Risk analysis</h2><span class="tiny muted">VaR and Expected Shortfall are % of today's price over 21 trading days</span></div>
+    <div class="tbl-wrap"><table class="tbl2" id="riskTbl"></table></div></section>
+
+  <section class="reveal card" id="s-cmp"><div class="sec-h"><span class="num">7</span><h2>Model comparison</h2></div>
+    <p class="small muted">Walk-forward backtest: models are trained only on data before each test period, with an embargo so no future information leaks in. Metrics are computed from the real predictions.</p>
+    <button id="cmpBtn" class="btn ghost" type="button">Run walk-forward backtest</button><div id="cmpOut" class="mt"></div></section>
+
+  <section class="reveal card" id="s-rank"><div class="sec-h"><span class="num">8</span><h2>Company ranking</h2><span class="tiny muted">by expected return, risk and risk-adjusted return (1 = best)</span></div>
+    <div class="tbl-wrap"><table class="tbl2" id="rankTbl"></table></div></section>
+</main>
+<footer class="foot">Model-based forecast / scenario estimate: not guaranteed future performance. Historical data and model outputs do not guarantee future market performance. Free PSX data sources are unofficial and may be delayed or incomplete; missing data is reported, never invented.</footer>
+<script src="js/config.js"></script>
+<script>document.write('<script src="' + (window.API_BASE || '') + '/vendor/plotly.min.js"><\/script>');</script>
+<script src="js/anim.js"></script>
+<script src="js/gnn.js"></script>
+</body>
+</html>

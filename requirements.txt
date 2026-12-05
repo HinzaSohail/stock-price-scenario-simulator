@@ -1,0 +1,10 @@
+Flask>=3.0
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+plotly>=5.18        # serves the local plotly.min.js bundle (charts are drawn in the browser)
+reportlab>=4.0
+yfinance>=0.2.40    # optional: free Yahoo Finance data; app works without it
+requests>=2.31      # optional: used for the public PSX data portal
+pytest>=8.0
+scikit-learn>=1.3   # optional: Random Forest baseline in the GNN model comparison (everything works without it)

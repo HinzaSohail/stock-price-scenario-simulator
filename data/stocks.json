@@ -1,0 +1,162 @@
+[
+  {
+    "ticker": "MEBL",
+    "name": "Meezan Bank",
+    "market": "PSX",
+    "yahoo": "MEBL.KA",
+    "psx": "MEBL",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "FFC",
+    "name": "Fauji Fertilizer Company",
+    "market": "PSX",
+    "yahoo": "FFC.KA",
+    "psx": "FFC",
+    "sector": "Fertilizer"
+  },
+  {
+    "ticker": "LUCK",
+    "name": "Lucky Cement",
+    "market": "PSX",
+    "yahoo": "LUCK.KA",
+    "psx": "LUCK",
+    "sector": "Cement"
+  },
+  {
+    "ticker": "OGDC",
+    "name": "Oil and Gas Development Company",
+    "market": "PSX",
+    "yahoo": "OGDC.KA",
+    "psx": "OGDC",
+    "sector": "Oil & Gas"
+  },
+  {
+    "ticker": "HBL",
+    "name": "Habib Bank",
+    "market": "PSX",
+    "yahoo": "HBL.KA",
+    "psx": "HBL",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "UBL",
+    "name": "United Bank",
+    "market": "PSX",
+    "yahoo": "UBL.KA",
+    "psx": "UBL",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "PPL",
+    "name": "Pakistan Petroleum",
+    "market": "PSX",
+    "yahoo": "PPL.KA",
+    "psx": "PPL",
+    "sector": "Oil & Gas"
+  },
+  {
+    "ticker": "MCB",
+    "name": "MCB Bank",
+    "market": "PSX",
+    "yahoo": "MCB.KA",
+    "psx": "MCB",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "BAHL",
+    "name": "Bank AL Habib",
+    "market": "PSX",
+    "yahoo": "BAHL.KA",
+    "psx": "BAHL",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "NBP",
+    "name": "National Bank of Pakistan",
+    "market": "PSX",
+    "yahoo": "NBP.KA",
+    "psx": "NBP",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "ABL",
+    "name": "Allied Bank",
+    "market": "PSX",
+    "yahoo": "ABL.KA",
+    "psx": "ABL",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "BAFL",
+    "name": "Bank Alfalah",
+    "market": "PSX",
+    "yahoo": "BAFL.KA",
+    "psx": "BAFL",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "HMB",
+    "name": "Habib Metropolitan Bank",
+    "market": "PSX",
+    "yahoo": "HMB.KA",
+    "psx": "HMB",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "AKBL",
+    "name": "Askari Bank",
+    "market": "PSX",
+    "yahoo": "AKBL.KA",
+    "psx": "AKBL",
+    "sector": "Banking"
+  },
+  {
+    "ticker": "EFERT",
+    "name": "Engro Fertilizers",
+    "market": "PSX",
+    "yahoo": "EFERT.KA",
+    "psx": "EFERT",
+    "sector": "Fertilizer"
+  },
+  {
+    "ticker": "DGKC",
+    "name": "D.G. Khan Cement",
+    "market": "PSX",
+    "yahoo": "DGKC.KA",
+    "psx": "DGKC",
+    "sector": "Cement"
+  },
+  {
+    "ticker": "MLCF",
+    "name": "Maple Leaf Cement",
+    "market": "PSX",
+    "yahoo": "MLCF.KA",
+    "psx": "MLCF",
+    "sector": "Cement"
+  },
+  {
+    "ticker": "FCCL",
+    "name": "Fauji Cement",
+    "market": "PSX",
+    "yahoo": "FCCL.KA",
+    "psx": "FCCL",
+    "sector": "Cement"
+  },
+  {
+    "ticker": "POL",
+    "name": "Pakistan Oilfields",
+    "market": "PSX",
+    "yahoo": "POL.KA",
+    "psx": "POL",
+    "sector": "Oil & Gas"
+  },
+  {
+    "ticker": "MARI",
+    "name": "Mari Energies",
+    "market": "PSX",
+    "yahoo": "MARI.KA",
+    "psx": "MARI",
+    "sector": "Oil & Gas"
+  }
+]
