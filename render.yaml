@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: stock-price-scenario-simulator
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
