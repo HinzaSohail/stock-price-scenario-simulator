@@ -70,6 +70,11 @@ def gnn_lab():
     return send_from_directory(FRONTEND, "gnn.html")
 
 
+@app.route("/lstm")
+def lstm_lab():
+    return send_from_directory(FRONTEND, "lstm.html")
+
+
 @app.route("/about")
 def about():
     return send_from_directory(FRONTEND, "about.html")
@@ -489,6 +494,88 @@ def api_sector_panel():
         raise DataError("No stored history for this sector. Run: python manage.py sync")
     return Response(panel.to_csv(index=False, date_format="%Y-%m-%d"), mimetype="text/csv",
                     headers={"Content-Disposition": f"attachment; filename=psx_{sector.replace(' ', '_').replace('&', 'and')}_panel.csv"})
+
+
+# ---------------- LSTM forecast (single stock, temporal patterns) and GNN vs LSTM comparison ----------------
+def _lstm_call(fn):
+    """Runs an LSTM request and turns every problem into a clear JSON message (never a Python traceback)."""
+    from lstm import forecast as LF
+    try:
+        return fn(LF)
+    except LF.ModelNotTrained as e:
+        return jsonify({"error": str(e), "code": "not_trained"}), 404
+    except DataError as e:
+        return err(str(e))
+    except Exception as e:                                                      # unexpected: log it, show a short message
+        app.logger.exception("LSTM request failed")
+        return err(f"LSTM request failed ({type(e).__name__}). See the server log.", 500)
+
+
+def _lstm_args():
+    sym = request.args.get("symbol", "").upper()
+    try:
+        h = int(request.args.get("horizon", 21))
+    except ValueError:
+        raise DataError("horizon must be a whole number of trading days.")
+    return sym, h
+
+
+@app.get("/api/lstm/stocks")
+def api_lstm_stocks():
+    def run(LF):
+        from lstm.features import MIN_ROWS
+        st = {r["symbol"]: r for r in db.status([x["ticker"] for x in data_loader.list_stocks()])}
+        out = []
+        for s in data_loader.list_stocks():
+            r = st.get(s["ticker"], {}); n = r.get("daily_rows", 0)
+            out.append({"symbol": s["ticker"], "name": s["name"], "sector": s.get("sector"), "rows": n, "years": r.get("years", 0), "eligible": n >= MIN_ROWS,
+                        "models": {str(h): LF._paths(s["ticker"], h)[1].exists() for h in LF.ALLOWED_HORIZONS}})
+        return jsonify({"stocks": out, "horizons": list(LF.ALLOWED_HORIZONS), "default_horizon": 21, "min_rows": MIN_ROWS, "trained": LF.list_models()})
+    return _lstm_call(run)
+
+
+@app.get("/api/lstm/forecast")
+def api_lstm_forecast():
+    def run(LF):
+        sym, h = _lstm_args()
+        return jsonify(LF.forecast(sym, h, int(request.args.get("n_sims", 1000)), int(request.args.get("seed", 42))))
+    return _lstm_call(run)
+
+
+@app.get("/api/lstm/metrics")
+def api_lstm_metrics():
+    def run(LF):
+        sym, h = _lstm_args(); _, _, meta = LF.load_model(sym, h)
+        return jsonify({"symbol": sym, "horizon_days": h, "metrics": meta["metrics"], "training": {k: v for k, v in meta.items() if k != "metrics"},
+                        "note": "Test metrics come from a chronological hold-out period the model never saw. R-squared near 0 is normal for stock returns."})
+    return _lstm_call(run)
+
+
+@app.get("/api/lstm/status")
+def api_lstm_status():
+    return _lstm_call(lambda LF: jsonify(LF.model_status(*_lstm_args())))
+
+
+@app.post("/api/lstm/train")
+def api_lstm_train():
+    def run(LF):
+        b = request.get_json(silent=True) or {}
+        sym, h = str(b.get("symbol", "")).upper(), int(b.get("horizon", 21)); cfg = {}
+        if "epochs" in b:
+            cfg["epochs"] = max(5, min(60, int(b["epochs"])))
+        if "years" in b:
+            cfg["years"] = max(2, min(10, float(b["years"])))
+        return jsonify(LF.start_training(sym, h, **cfg)), 202
+    return _lstm_call(run)
+
+
+@app.get("/api/compare/gnn-lstm")
+def api_compare_gnn_lstm():
+    def run(LF):
+        from lstm.compare import compare
+        sym, h = _lstm_args()
+        return jsonify(compare(sym, h, gnn_metrics=request.args.get("gnn_metrics") == "1", n_sims=int(request.args.get("n_sims", 1000))))
+    return _lstm_call(run)
 
 
 if __name__ == "__main__":

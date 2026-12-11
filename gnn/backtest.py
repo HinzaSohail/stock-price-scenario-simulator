@@ -25,7 +25,7 @@ def ridge_fit_predict(Xtr, ytr, Xte, alpha=1.0):
     return Xte @ w + mu
 
 
-def walk_forward(symbols, years=5, threshold=0.6, n_folds=3, span=42, min_train=300, hidden=8, epochs=40, seed=0, horizon=HORIZON):
+def walk_forward(symbols, years=5, threshold=0.6, n_folds=5, span=63, min_train=400, hidden=16, epochs=120, seed=0, horizon=HORIZON):
     dfs, reports, ds, rows = prepare(symbols, years, horizon)
     n = len(rows)
     folds_n = min(n_folds, (n - min_train) // span)
@@ -48,7 +48,7 @@ def walk_forward(symbols, years=5, threshold=0.6, n_folds=3, span=42, min_train=
         flat = lambda a: scl.x(a).reshape(-1, X.shape[2])
         r_ridge = ridge_fit_predict(flat(X[trval]), y[trval].reshape(-1), flat(X[test])).reshape(len(test), N)
         if RandomForestRegressor is not None:
-            rf = RandomForestRegressor(n_estimators=20, max_depth=5, min_samples_leaf=20, n_jobs=1, random_state=seed + k)
+            rf = RandomForestRegressor(n_estimators=60, max_depth=6, min_samples_leaf=20, n_jobs=1, random_state=seed + k)
             rf.fit(flat(X[trval]), y[trval].reshape(-1)); r_rf = rf.predict(flat(X[test])).reshape(len(test), N)
         else:
             r_rf = np.full((len(test), N), np.nan)

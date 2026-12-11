@@ -161,3 +161,8 @@ nav a.doc{border:1px solid var(--line)}
 .rangeline{display:flex;align-items:center;gap:10px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0}.rangeline .bar{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--down),var(--fc),var(--up));opacity:.8;transform-origin:left;animation:grow .9s ease both}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.anim-off .rangeline .bar{animation:none}
 @media(max-width:1000px){.gctl,.graph-wrap{grid-template-columns:1fr}}
+
+/* ---- LSTM Lab ---- */
+.pbar2{height:8px;border-radius:4px;background:var(--bg2);overflow:hidden}.pbar2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--fc));border-radius:4px;transition:width .6s ease}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.pill-ok{color:var(--up);font-weight:800}.pill-no{color:var(--down);font-weight:800}.pill-warn{color:#f59e0b;font-weight:800}

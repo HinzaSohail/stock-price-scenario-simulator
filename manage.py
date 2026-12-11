@@ -9,6 +9,8 @@
     python manage.py status          # what is stored in the database
     python manage.py verify          # check the maths: simulation vs closed-form GBM formulas
     python manage.py gnn Banking     # sector GNN forecast table in the terminal (needs stored history)
+    python manage.py lstm train MEBL FFC [--horizon 21] [--epochs 30]   # train + save LSTM models (data/lstm_models/); --all = every stock with enough data
+    python manage.py lstm status | forecast MEBL [--horizon 21] | compare Banking   # list models / terminal forecast / cache GNN validation for the comparison page
 """
 import sys
 
@@ -75,6 +77,37 @@ def main(argv):
         for c in r["companies"]:
             print(f"[{'OK  ' if c['applied'] else 'SKIP'}] {c['symbol']}: {c['rows_before']} -> {c['rows_after']} rows ({c['added']:+d}) {c['first_after']} -> {c['last_after']}" + (f"  ({c['reason']})" if c['reason'] else ""))
         print(f"ticks added: {r['ticks_added']}")
+    elif cmd == "lstm":
+        from lstm import forecast as LF
+        sub, rest = (args[0] if args else "status"), args[1:]
+        def opt(name, default):
+            if name in rest:
+                i = rest.index(name); v = rest[i + 1]; del rest[i:i + 2]; return type(default)(v)
+            return default
+        horizon, epochs = opt("--horizon", 21), opt("--epochs", 30)
+        if sub == "train":
+            syms = [t for t in tickers([] if "--all" in rest else rest)]
+            for t in syms:
+                try:
+                    m = LF.train(t, horizon, epochs=epochs, progress=lambda e, n, a, b: print(f"  {t} epoch {e}/{n} train {a:.4f} val {b if b is None else round(b, 4)}", end="\r"))
+                    x = m["metrics"]["lstm"]; nv = m["metrics"]["naive_no_change"]
+                    print(f"[OK]   {t} h={horizon}: {m['epochs_run']} epochs ({m['seconds']} s), test MAPE {x['mape']:.2f}% (naive {nv['mape']:.2f}%), directional accuracy {x['directional_accuracy']:.1f}%, R2 {x['r2']:.3f}   ")
+                except DataError as e:
+                    print(f"[SKIP] {t}: {e}")
+        elif sub == "forecast":
+            for t in tickers(rest):
+                try:
+                    f = LF.forecast(t, horizon)
+                    print(f"{t}: {f['current_price']:.2f} -> {f['predicted_price']:.2f} ({f['expected_return_pct']:+.2f}%) range {f['interval']['low']:.2f}-{f['interval']['high']:.2f}, risk {f['risk_level']}  [model estimate, not guaranteed]")
+                except DataError as e:
+                    print(f"[FAIL] {t}: {e}")
+        elif sub == "compare":
+            from lstm.compare import gnn_validation
+            sec = " ".join(rest) or "Banking"; g = gnn_validation(sec, compute=True); print(f"GNN validation cached for {sec}: " + ", ".join(f"{m['name']} MAPE {m['mape']:.2f}%" for m in g["models"][:3]))
+        else:
+            for m in LF.list_models():
+                print(f"  {m['symbol']:6} h={m['horizon_days']:>2}  trained {m['trained_at']}  data to {m['data_last']}  MAPE {m['mape']:.2f}%  directional {m['directional_accuracy']:.1f}%")
+            print("(no models yet: python manage.py lstm train --all)" if not LF.list_models() else "")
     elif cmd == "verify":
         from services import verify
         text, ok = verify.report()

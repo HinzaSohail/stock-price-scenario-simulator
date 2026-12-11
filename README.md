@@ -32,6 +32,31 @@ and set `window.API_BASE = 'http://127.0.0.1:5000'` in `frontend/js/config.js`. 
   switched off with the *Motion* button.
 * Forecasts are model estimates, not guaranteed performance.
 
+## LSTM model (temporal patterns of one stock)
+**What it is.** An LSTM (Long Short-Term Memory network) is a recurrent neural network that reads a sequence day by day and keeps a memory of what it has seen.
+Here it reads the last **60 trading days** of one stock and predicts its **log return over the next 21 trading days** ("next month", the same constant as the GNN),
+which is converted to a predicted price, a prediction range, a risk level and a Monte Carlo cone.
+**Why it fits time series.** Its gates decide what to remember and what to forget, so it can pick up trends, volatility regimes and momentum over weeks. It is also limited:
+stock returns are mostly noise, so the model often cannot beat the simple "no change" forecast. The page therefore always shows the "no change" baseline next to the LSTM.
+* **Inputs per day (7 features):** Open, High, Low, Close (as ln(price / last close), so they are scale-free), volume (standardised inside the window; set to 0 if the stock's volume is missing), daily log return, 20-day volatility. Built from the existing daily data in `market.db`; no separate dataset.
+* **Architecture:** LSTM(32) -> dropout 0.2 -> LSTM(16) -> Dense(1); about 8,000 parameters; written in NumPy (no TensorFlow/PyTorch, no new dependency). Gradients are checked against numerical gradients in the tests.
+* **Training:** chronological split 70% train / 15% validation / 15% test with an embargo of 21 days between the parts (no label information crosses a boundary); scaler fitted on training data only; Adam, gradient clipping, Huber loss, early stopping on the validation loss; at most 900 training sequences and 240 seconds.
+* **Metrics (on the untouched test period):** MAE, RMSE, MAPE, directional accuracy and R-squared, next to "no change" and "historical mean" baselines.
+* **Caching:** a model is trained once (`python manage.py lstm train MEBL`, or the Train button, which runs in the background, one model at a time) and saved in `data/lstm_models/` (about 70 KB per stock and horizon). Opening the page only loads it.
+* **Horizons:** 5, 10 or 21 trading days (one model each). Works for any single company; no sector or graph is needed.
+* **Limitations:** returns are hard to predict; test periods contain few independent months; the model sees only that stock's own history (no news, no other companies); volume and High/Low can be missing on free data. Results are model estimates, not guaranteed.
+
+| Part | Question it answers | Looks at |
+|---|---|---|
+| **GNN** | how do companies of a sector move together, and what does that imply for next month? | relationships between companies (graph) |
+| **LSTM** | what does the stock's own recent history suggest for next month? | temporal patterns of one stock |
+| **Monte Carlo** | how wide is the range of outcomes and how risky is it? | random scenarios around an expected drift |
+
+The GNN/LSTM comparison page shows both forecasts side by side and does not mix them into an ensemble.
+Pages: `/lstm` (LSTM Lab, includes the GNN vs LSTM comparison). API: `GET /api/lstm/stocks`, `GET /api/lstm/forecast?symbol=MEBL&horizon=21`, `GET /api/lstm/metrics`, `GET /api/lstm/status`,
+`POST /api/lstm/train`, `GET /api/compare/gnn-lstm?symbol=MEBL&horizon=21[&gnn_metrics=1]`.
+Commands: `python manage.py lstm train MEBL FFC HBL OGDC` | `lstm train --all` | `lstm forecast MEBL` | `lstm status` | `lstm compare Banking` (caches the GNN validation for the comparison page).
+
 ## Documentation and testing
 * `frontend/docs/ScenarioSim_Documentation.pdf`: complete documentation (architecture, tools, data, mathematics, interface, tests, limitations, viva Q&A). Also linked in the app (top bar).
 * `TESTING.md`: step-by-step test plan. `python manage.py verify`: closed-form mathematical self-check.
@@ -41,7 +66,7 @@ and set `window.API_BASE = 'http://127.0.0.1:5000'` in `frontend/js/config.js`. 
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # Windows PowerShell (Mac/Linux: source .venv/bin/activate)
 python -m pip install -r requirements.txt
-python -m pytest -v                 # 69 automated tests
+python -m pytest -v                 # automated tests (GNN, LSTM, data, API)
 python manage.py sync               # download 5+ years of daily history for all stocks into data/market.db
 python app.py                       # open http://127.0.0.1:5000
 ```

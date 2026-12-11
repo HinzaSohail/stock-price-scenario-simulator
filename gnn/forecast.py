@@ -69,7 +69,7 @@ def fit_gnn(ds, train, val, threshold, hidden, epochs, seed, use_graph=True):
     return model, sc, An, corr, info
 
 
-def run_forecast(symbols, years=5, threshold=0.6, n_sims=2000, seed=42, horizon=HORIZON, hidden=8, epochs=60):
+def run_forecast(symbols, years=5, threshold=0.6, n_sims=5000, seed=42, horizon=HORIZON, hidden=16, epochs=150):
     if n_sims not in ALLOWED_SIM_COUNTS:
         raise DataError(f"Number of simulations must be one of {list(ALLOWED_SIM_COUNTS)}.")
     dfs, reports, ds, rows = prepare(symbols, years, horizon)

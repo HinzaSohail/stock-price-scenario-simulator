@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSTM Lab | ScenarioSim</title>
+<link rel="stylesheet" href="css/app.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="logo">&#8767;</span>Scenario<span>Sim</span><small>PSX</small></a>
+  <nav><a href="/">Terminal</a><a href="/gnn">GNN Lab</a><a href="/lstm" class="on">LSTM Lab</a><a href="/about">How it works</a><a class="doc" href="/docs/ScenarioSim_Documentation.pdf" target="_blank" rel="noopener">Documentation (PDF)</a></nav>
+  <div class="top-right"><button id="animBtn" class="btn ghost sm" type="button">Motion: on</button><button id="themeBtn" class="btn ghost sm" type="button">&#9680; Theme</button></div>
+</header>
+<div id="alerts"></div>
+<div id="loading" class="loading hidden mode-data"><div id="loadViz"></div><span id="loadTxt">Working...</span></div>
+
+<main class="gnn">
+  <div class="disclaimer"><b>Model-based forecast / scenario estimate. Not guaranteed future performance.</b> The LSTM is a statistical model of past prices; stock returns are very hard to predict and the model can be wrong. Historical data and model outputs do not guarantee future market performance. Not investment advice.</div>
+
+  <section class="card">
+    <div class="gctl">
+      <div><label class="lbl">PSX stock</label><select id="stockSel" class="inp"></select><div id="stockNote" class="tiny muted mt"></div></div>
+      <div><label class="lbl">Forecast horizon (trading days)</label><div class="seg" id="horSeg"><button data-h="5">5 days</button><button data-h="10">10 days</button><button data-h="21" class="on">21 days (next month)</button></div>
+        <label class="lbl mt">Monte Carlo scenarios (for the range chart)</label><div class="seg" id="simSeg"><button data-n="1000" class="on">1,000</button><button data-n="5000">5,000</button></div></div>
+      <div><label class="lbl">Model status</label><div id="modelStatus" class="small">Checking...</div></div>
+      <div><button id="runBtn" class="btn accent" type="button" style="width:100%">Run LSTM forecast</button>
+        <button id="trainBtn" class="btn ghost" type="button" style="width:100%;margin-top:8px">Train / retrain model</button>
+        <div class="tiny muted mt">The forecast loads a saved model (instant). Training takes about 20 seconds to 2 minutes and runs in the background, one model at a time.</div></div>
+    </div>
+    <div id="trainBox" class="hidden mt"><div class="pbar2"><i id="trainBar"></i></div><div id="trainMsg" class="tiny muted mt"></div></div>
+  </section>
+
+  <section class="reveal card" id="s-fc"><div class="sec-h"><span class="num">1</span><h2>LSTM forecast</h2><span class="tiny muted" id="fcSub"></span></div>
+    <div id="fcEmpty" class="note">Choose a stock and press <b>Run LSTM forecast</b>.</div>
+    <div class="kpis" id="fcKpis"></div><div class="rangeline" id="fcRange"></div><div id="chFc" class="chart xl" style="height:400px"></div><div id="fcWarn" class="tiny muted mt"></div></section>
+
+  <section class="reveal card" id="s-met"><div class="sec-h"><span class="num">2</span><h2>Model validation</h2><span class="tiny muted">chronological hold-out test: the model never saw these days</span></div>
+    <div class="tbl-wrap"><table class="tbl2" id="metTbl"></table></div><p class="small muted mt" id="metNote"></p>
+    <div class="two"><div><div class="card-h">Predicted vs actual monthly return (test period)</div><div id="chTest" class="chart sm"></div></div><div><div class="card-h">Training loss (early stopping on validation)</div><div id="chLoss" class="chart sm"></div></div></div>
+    <div id="trainInfo" class="tiny muted mt"></div></section>
+
+  <section class="reveal card" id="s-cmp"><div class="sec-h"><span class="num">3</span><h2>GNN vs LSTM</h2><span class="tiny muted">two independent models, shown side by side (no ensemble)</span></div>
+    <div class="cards3" id="cmpExplain"></div>
+    <div class="btn-row"><button id="cmpBtn" class="btn ghost" type="button">Compare for this stock</button><button id="cmpMetBtn" class="btn ghost" type="button">Compare + compute GNN validation (slower)</button></div>
+    <div id="cmpOut" class="mt"></div></section>
+</main>
+<footer class="foot">Model-based forecast / scenario estimate: not guaranteed future performance. GNN = relationships between companies of a sector; LSTM = temporal patterns of one stock; Monte Carlo = scenario and risk simulation. Free PSX data sources are unofficial and may be delayed or incomplete.</footer>
+<script src="js/config.js"></script>
+<script>document.write('<script src="' + (window.API_BASE || '') + '/vendor/plotly.min.js"><\/script>');</script>
+<script src="js/anim.js"></script>
+<script src="js/lstm.js"></script>
+</body>
+</html>

@@ -97,3 +97,12 @@ price, the forecast starts from the last bar, nights and weekends are hidden.
 5. **Model comparison -> Run walk-forward backtest**: MAE, RMSE, MAPE, directional accuracy for each model, fold dates, leakage controls. Do not expect the GNN to always win; compare with "Naive (no change)".
 6. **Motion** button: switch off; everything still works. Windows "reduce motion" is respected.
 7. Terminal page: the new period selector (1Y/3Y/5Y/10Y/All) changes the chart range, the statistics and the forecast parameters.
+
+
+## 10. LSTM checks
+1. `python -m pytest -q` : all tests pass (the LSTM tests train tiny models on temporary data and never touch your real database or models).
+2. `python manage.py lstm train MEBL FFC HBL OGDC` : prints test MAPE next to the "no change" MAPE, directional accuracy and R-squared for each stock. Do not expect the LSTM to always beat "no change".
+3. `python manage.py lstm forecast MEBL FFC HBL OGDC` and `python manage.py lstm status`.
+4. Open `/lstm` : pick a stock; if it is not trained the page says so; press **Train / retrain model** and watch the progress bar; then **Run LSTM forecast**.
+5. **Compare for this stock** shows GNN and LSTM side by side; **Compare + compute GNN validation** adds the GNN's walk-forward numbers (slower, cached afterwards).
+6. GNN still works: `python manage.py verify`, `python manage.py gnn Banking`, `python manage.py gnn "Oil & Gas"`, and the `/gnn` page.
